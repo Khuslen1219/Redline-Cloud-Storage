@@ -1,0 +1,31 @@
+name: redline
+services:
+  app:
+    build: .
+    image: redline-cloud:local
+    environment:
+      REDLINE_SECRET: ${REDLINE_SECRET:?Run setup.ps1 or create .env first}
+      REDLINE_DATA: /data
+    volumes:
+      - storage:/data
+    expose:
+      - "8000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+  proxy:
+    image: nginx:1.28-alpine
+    ports:
+      - "127.0.0.1:80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  storage:

@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block content %}
+<section class="auth panel"><div class="eyebrow">YOUR PERSONAL CLOUD</div><h1>{{ 'Welcome back.' if mode=='login' else 'Create an account.' }}</h1><p class="muted">Keep your files organized in one private workspace.</p>
+<form method="post" action="/{{ mode }}"><input type="hidden" name="token" value="{{ csrf }}"><label>Username<input name="username" required minlength="3" maxlength="32" autocomplete="username" placeholder="your_username"></label><label>Password<input type="password" name="password" required minlength="{{ 8 if mode=='register' else 1 }}" maxlength="128" autocomplete="{{ 'current-password' if mode=='login' else 'new-password' }}" placeholder="Your password"></label><button class="primary" type="submit">{{ 'Sign in' if mode=='login' else 'Create account' }} <span>→</span></button></form>
+<p class="muted">{% if mode=='login' %}New here? <a href="/register">Create account</a>{% else %}Already registered? <a href="/login">Sign in</a>{% endif %}</p></section>
+{% endblock %}
